@@ -71,3 +71,5 @@ streamlit run app.py
 
 Works fully offline. No key needed. Use wired headphones for the hearing check.
  On Windows you can also double-click `1_install.bat` and then `2_start.bat`.
+
+_The live site deploys automatically from the `website/` folder of this repo (Vercel)._
