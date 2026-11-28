@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaan Bachao · Save Your Ears</title>
+<meta name="description" content="A noise meter and a quick hearing check (digits in noise), made by Mihiran Dadhich, Class 7, VPPS Amet.">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👂</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="ear">👂</span>
+    <div><h1>Kaan Bachao</h1><p>Save Your Ears · कान बचाओ</p></div>
+  </div>
+  <img src="vpps_logo.png" alt="Shri Veer Patta Senior Secondary School" class="logo">
+</header>
+
+<nav>
+  <button data-tab="meter" class="on">🔊 Noise Meter</button>
+  <button data-tab="test">👂 Hearing Check</button>
+  <button data-tab="results">📒 Results</button>
+  <button data-tab="story">📖 Story</button>
+</nav>
+
+<main>
+  <!-- ============ NOISE METER ============ -->
+  <section id="meter" class="tab on">
+    <div class="cols">
+      <div class="card">
+        <h2>How loud is it?</h2>
+        <div id="meterBox" class="meter green">
+          <div id="dbNum" class="db">--</div>
+          <div class="bar"><div id="dbBar"></div></div>
+          <div id="dbEn" class="msg">Press "Start listening" and allow the microphone.</div>
+          <div id="dbHi" class="hi"></div>
+          <div id="dbLike" class="like"></div>
+        </div>
+        <div class="row">
+          <button id="listenBtn" class="big primary">🎤 Start listening <kbd>Space</kbd></button>
+          <button id="beatBtn" class="big">🥁 Play a DJ beat</button>
+        </div>
+        <p class="peak">Loudest so far: <b id="peak">--</b> <button id="resetPeak" class="link">reset</button></p>
+        <div class="row">
+          <input id="place" placeholder="Where? e.g. Shaadi DJ near our house">
+          <button id="saveNoise">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How long is it safe?</h2>
+        <p>Rule from WHO and NIOSH: <b>85 dB is safe for 8 hours. Every 3 dB more, the safe time halves.</b></p>
+        <table id="safeTable"><thead><tr><th>Sound</th><th>dB</th><th>Safe for</th></tr></thead><tbody></tbody></table>
+        <details>
+          <summary>⚙️ Match the mic to a real sound meter</summary>
+          <p>Phones and laptops do not know real decibels. Put a sound-meter app next to it and change this number until both match.</p>
+          <label>Mic offset (dB): <input id="offset" type="number" min="60" max="140" value="100"></label>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HEARING CHECK ============ -->
+  <section id="test" class="tab">
+    <div class="cols">
+      <div class="card" id="testCard">
+        <div id="before">
+          <h2>Hearing check: 25 or 60 seconds</h2>
+          <ol>
+            <li>Put on <b>wired headphones</b>. Sit somewhere quiet.</li>
+            <li>Set the volume to <b>50%</b>, the same for everyone.</li>
+            <li>You will hear <b>3 numbers</b> inside a hiss. Type them.</li>
+            <li>Right: the numbers get softer. Wrong: louder. <b>Guess if unsure.</b></li>
+          </ol>
+          <div class="row">
+            <input id="nick" placeholder="Nickname (not full name)">
+            <select id="ear"><option value="both">Both ears</option><option value="left">Left ear</option><option value="right">Right ear</option></select>
+          </div>
+          <div class="row modes">
+            <label><input type="radio" name="mode" value="quick" checked> <span>⚡ <b>Quick</b>: 5 rounds, about 25 s (for judges)</span></label>
+            <label><input type="radio" name="mode" value="full"> <span><b>Full</b>: 12 rounds, about 60 s (most exact)</span></label>
+          </div>
+          <div class="row">
+            <button id="volBtn" class="big">🔈 Volume check (1 2 3)</button>
+            <button id="startBtn" class="big primary">▶️ Start the test</button>
+          </div>
+        </div>
+
+        <div id="during" hidden>
+          <div class="progress"><div id="prog"></div></div>
+          <p id="roundTxt" class="center">Round 1 of 5</p>
+          <div id="answer" class="answer"><span></span><span></span><span></span></div>
+          <p id="hint" class="center muted">Listening…</p>
+          <div class="pad">
+            <button>1</button><button>2</button><button>3</button>
+            <button>4</button><button>5</button><button>6</button>
+            <button>7</button><button>8</button><button>9</button>
+            <button data-k="del">⌫</button><button>0</button><button data-k="stop" class="stop">Stop</button>
+          </div>
+        </div>
+
+        <div id="after" hidden>
+          <div id="resultBox" class="result">
+            <div>Kaan Score</div>
+            <div id="score" class="score">--</div>
+            <div id="scoreInfo" class="muted"></div>
+            <div id="resEn" class="msg"></div>
+            <div id="resHi" class="hi"></div>
+          </div>
+          <h3>Your staircase</h3>
+          <p class="muted small">Each dot is one round. Down = numbers got softer (you were right). Up = louder (you missed).</p>
+          <canvas id="stairs" width="600" height="220"></canvas>
+          <p id="quickNote" class="muted small" hidden>This was the 25-second quick check. For a more exact result, do the Full test (12 rounds) in a quiet room.</p>
+          <p class="warn">Screening, not a diagnosis. Only an ENT doctor and an audiometer can say for sure.</p>
+          <button id="againBtn" class="big primary">🔁 Next person</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How does it work?</h2>
+        <p>This is a simple version of <b>WHO's hearWHO "digits in noise" test</b>.</p>
+        <ul>
+          <li>3 random numbers are hidden in a hiss.</li>
+          <li>Right answer → next time the numbers are <b>softer</b>. Wrong answer → <b>louder</b>.</li>
+          <li><b>Full test:</b> starts at 0 dB, steps of 2 dB, 12 rounds. Average of the last 8 = your <b>threshold</b>.</li>
+          <li><b>Quick test:</b> starts at −4 dB, steps of 3 dB, 5 rounds. Average of the last 4.</li>
+          <li>Lower threshold is better.</li>
+          <li>Good ears hear numbers even when they are <b>softer than the hiss</b>.</li>
+        </ul>
+        <p class="warn">Online version for phones. The competition entry is the Python app on the laptop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="tab">
+    <div class="cols">
+      <div class="card"><h2>Hearing checks</h2><div id="testList"></div></div>
+      <div class="card"><h2>Shaadi Season Noise Diary</h2><div id="noiseList"></div>
+        <p class="muted small">Saved only on this device. Nothing is sent to the internet.</p>
+        <button id="clearAll" class="link">Clear all saved results</button></div>
+    </div>
+  </section>
+
+  <!-- ============ STORY ============ -->
+  <section id="story" class="tab">
+    <div class="card narrow">
+      <h2>Why I made Kaan Bachao</h2>
+      <p>Every winter it is shaadi season in Amet. The DJ truck stands outside houses till midnight, and children dance right next to the speakers.</p>
+      <p>Loud noise damages hearing slowly. You do not feel it, and the damage never comes back. WHO says <b>over 1 billion young people</b> are at risk from loud sounds.</p>
+      <p>WHO made a hearing test with numbers hidden in noise. I made a simple version in Python, with a noise meter, so every family can see how loud the DJ really is and check their ears in one minute.</p>
+      <h3>Honest limits</h3>
+      <ul>
+        <li>It is a <b>screening, not a diagnosis</b>.</li>
+        <li>A phone or laptop mic is <b>not a certified meter</b>. Numbers are approximate.</li>
+        <li>There is <b>no AI</b>. Every rule is simple maths.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="credit">A project by <b>Mihiran Dadhich</b></p>
+  <p>Class 7 · Shri Veer Patta Senior Secondary School, Amet (Rajsamand) · <a href="https://vpps.co.in">vpps.co.in</a></p>
+  <p class="muted small">Screening, not a diagnosis. Mic readings are approximate. Works offline after the first visit.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
